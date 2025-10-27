@@ -12,17 +12,19 @@
 	}
 
 	const { tree }: Props = $props();
-	let open = $state(new Array(Object.keys(tree.subdirs).length).fill(true));
+	let open = $state(new Array(Object.keys(tree.subdirs).length).fill(false));
 </script>
 
-<div class="mb-2 ml-4">
-	{#each Object.entries(tree.pages) as [name, [path, metadata]], i (i)}
-		<a class="text-stone-300" href={resolve(`/blog/${path}`)}>{name}</a>
-	{/each}
+<div class="ml-5">
 	{#each Object.entries(tree.subdirs) as [name, d], i (i)}
-		<button class="block text-stone-500" onclick={() => (open[i] = !open[i])}>{`${name}/`}</button>
+		<button class="block text-stone-500" onclick={() => (open[i] = !open[i])}>
+			{`📁 ${name}/`}
+		</button>
 		{#if open[i]}
 			<BlogTree tree={d} />
 		{/if}
+	{/each}
+	{#each Object.entries(tree.pages) as [name, [path, metadata]], i (i)}
+		<a class="text-stone-300" href={resolve(`/blog/${path}`)}>📎 {name}</a>
 	{/each}
 </div>
