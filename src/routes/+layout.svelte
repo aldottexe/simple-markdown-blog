@@ -5,14 +5,15 @@
 
 	let { children } = $props();
 
-	onNavigate((navigation) => {
-		if (!document.startViewTransition) return;
+	let transitioning = $state(false);
 
-		return new Promise((res) => {
-			document.startViewTransition(async () => {
-				res();
-				await navigation.complete;
-			});
+	onNavigate((nav) => {
+		return new Promise(async (res) => {
+			transitioning = true;
+			await new Promise((res) => setTimeout(res, 300));
+			res();
+			await nav.complete;
+			transitioning = false;
 		});
 	});
 </script>
@@ -20,48 +21,16 @@
 <svelte:head>
 	<link rel="icon" href={favicon} />
 </svelte:head>
+<div
+	class={`fixed ${transitioning ? 'bottom-0 h-full ease-in' : 'top-0 h-0 ease-out'}  w-full bg-blue-300 transition-[height] duration-300`}
+></div>
 
 {@render children?.()}
 
 <style lang="postcss">
-	@reference "../app.css";
 	:global(body) {
 		@apply bg-stone-900;
 	}
-
-	@keyframes fade-in {
-		from {
-			opacity: 0;
-		}
-	}
-
-	@keyframes fade-out {
-		to {
-			opacity: 0;
-		}
-	}
-
-	@keyframes slide-from-right {
-		from {
-			transform: translateX(30px);
-		}
-	}
-
-	@keyframes slide-to-left {
-		to {
-			transform: translateX(-30px);
-		}
-	}
-
-	:root::view-transition-old(root) {
-		animation:
-			90ms cubic-bezier(0.4, 0, 1, 1) both fade-out,
-			300ms cubic-bezier(0.4, 0, 0.2, 1) both slide-to-left;
-	}
-
-	:root::view-transition-new(root) {
-		animation:
-			210ms cubic-bezier(0, 0, 0.2, 1) 90ms both fade-in,
-			300ms cubic-bezier(0.4, 0, 0.2, 1) both slide-from-right;
+	.myclass {
 	}
 </style>
